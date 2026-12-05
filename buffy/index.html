@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff3ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="באפי ותחזית">
+<link rel="apple-touch-icon" href="./icon.png">
+<title>באפי ותחזית | מזג האוויר בכרמיאל</title>
+<style>
+:root{color-scheme:light;--ink:#321d23;--muted:#684b52;--red:#951935;--surface:#fffdfa;--line:#f0d5cf}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 0 0,#f6c8be,transparent 35rem),#fff3ea;font:1rem/1.45 system-ui,-apple-system,Arial,sans-serif}main{width:min(100%,35rem);margin:auto;padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(2rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}header,.row{display:flex;justify-content:space-between;align-items:center;gap:.65rem}h1,h2,p{margin:0}h1{font-size:clamp(1.6rem,7vw,2.1rem);letter-spacing:-.025em}h2{font-size:1.27rem}.tag{color:var(--red);font-size:.75rem;font-weight:800}.sub,.small{color:var(--muted);font-size:.88rem}.status{margin:.65rem .3rem;min-height:1.3em}button,select,input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:.9rem;min-height:44px;padding:.35rem .7rem}button{cursor:pointer;font-weight:700}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #951935;outline-offset:3px}button:disabled{opacity:.6}article,section.panel{background:var(--surface);border:1px solid var(--line);border-radius:1.35rem;overflow:hidden;box-shadow:0 .45rem 1.3rem #88483012;margin-bottom:.8rem}.photo{display:block;width:100%;height:clamp(14rem,45vh,23rem);object-fit:cover;object-position:center 42%;background:#f1d6cb}.panel,.readout{padding:1rem}.readout .row{align-items:flex-end}.temp{font-size:clamp(2.8rem,13vw,4.9rem);line-height:1;letter-spacing:-.065em;direction:ltr;white-space:nowrap}.condition{font-size:1.42rem;font-weight:800}.brand{color:var(--red)}.walk{background:#fff0e7;padding:.78rem;border-radius:.85rem;margin:.6rem 0}.walk strong{display:block}.hours{list-style:none;padding:0;margin:.55rem 0 0}.hours li{display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--line)}.hours li:last-child{border-bottom:0}.hours b{font-variant-numeric:tabular-nums}.picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem;margin-top:.6rem}.picker label{min-width:0}.picker input,.picker select{width:100%;min-width:0}.notes{margin-top:.7rem}footer{display:flex;gap:.45rem 1rem;flex-wrap:wrap;justify-content:center;text-align:center;margin:.6rem 0}a{color:var(--red);padding:.45rem 0;text-underline-offset:.18em}footer p{width:100%}bdi{white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<header><div><p class="tag">🐾 תחזית לטיול עם הכלבה</p><h1>באפי ותחזית</h1><p class="sub">כרמיאל • שעון ישראל</p></div><button id="refresh" type="button">↻ רענון</button></header>
+<p id="status" class="small status" role="status">טוענת תחזית…</p>
+<article aria-label="הערכת מזג אוויר בכרמיאל">
+<img class="photo" id="photo" src="./cloud.jpg" alt="באפי באפודה אדומה תחת שמיים מעוננים" width="700" height="766">
+<div class="readout"><div class="row"><div><p id="model" class="small">הערכת מודל, לא מדידה</p><p id="condition" class="condition">טוענת…</p><p id="wind" class="sub"></p></div><div id="temp" class="temp">—</div></div></div>
+</article>
+<section class="panel" aria-labelledby="walkTitle">
+<h2 id="walkTitle">מתי לצאת עם באפי?</h2>
+<p class="walk" id="walk" aria-live="polite">מחפשת חלון עם סיכוי נמוך לגשם…</p>
+<p class="small">סיכוי לגשם לכל חלון שעה. גם סיכוי נמוך לא מבטיח שיהיה יבש.</p>
+<ul id="hours" class="hours"></ul>
+</section>
+<section class="panel" aria-labelledby="planTitle">
+<h2 id="planTitle">ליום ושעה אחרים</h2>
+<div class="picker"><label for="date">תאריך<input id="date" type="date" disabled></label><label for="hour">חלון שעה<select id="hour" disabled></select></label></div>
+<p class="small notes" id="plan" aria-live="polite">בחרי תאריך ושעה כדי לראות תחזית.</p>
+</section>
+<footer class="small"><a href="https://ims.gov.il/he/RadarSatellite" target="_blank" rel="noopener">מכ״ם גשם חי</a><a href="https://ims.gov.il/he/IMSwarnings" target="_blank" rel="noopener">אזהרות השירות המטאורולוגי</a><p>תחזית: <a href="https://open-meteo.com/">Open‑Meteo</a> · לא תצפית מקומית</p></footer>
+</main>
+<script>
+'use strict';
+const Z='Asia/Jerusalem', $=id=>document.getElementById(id), current=['temperature_2m','is_day','weather_code','wind_speed_10m'],
+hourly=['temperature_2m','precipitation_probability','precipitation','weather_code'];
+const local=new Intl.DateTimeFormat('en-GB',{timeZone:Z,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),
+dateFormat=new Intl.DateTimeFormat('en-CA',{timeZone:Z,year:'numeric',month:'2-digit',day:'2-digit'});
+const stamp=t=>local.format(t*1000), slot=t=>stamp(t-3600)+'–'+stamp(t), day=t=>{
+ const p=Object.fromEntries(dateFormat.formatToParts(t*1000).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;
+};
+const number=n=>typeof n==='number'&&Number.isFinite(n), val=(n,s='')=>number(n)?Math.round(n)+s:'—';
+let rows=[], dataset=null, active=null, outdated=false, expiry=0;
+const art={cloud:'באפי באפודה אדומה תחת שמיים מעוננים',sun:'באפי בחוף עם משקפי שמש אדומים',rain:'באפי במעיל גשם אדום',cold:'באפי בצעיף אדום בין עלי שלכת'};
+function modelLabel(code,isDay){
+ if(code===0)return isDay===0?'שמיים בהירים':'שמשי';
+ if(code===1)return 'בהיר ברובו';
+ if(code===2)return 'מעונן חלקית';
+ if(code===3)return 'מעונן';
+ if([45,48].includes(code))return 'ערפל במודל';
+ if([71,73,75,77,85,86].includes(code))return 'שלג בתחזית';
+ if([95,96,97,99].includes(code))return 'סופות רעמים בתחזית';
+ if((code>=51&&code<=67)||(code>=80&&code<=82))return 'גשם בתחזית';
+ return 'מצב שמיים לא זמין';
+}
+function picture(c){
+ // Rain artwork illustrates a dated forecast only; the current card never names an observation.
+ if(wetCode(c.weather_code))return 'cloud';
+ if(number(c.temperature_2m)&&c.temperature_2m<=12)return 'cold';
+ return c.is_day===1&&[0,1].includes(c.weather_code)?'sun':'cloud';
+}
+function wetCode(c){return (c>=51&&c<=67)||(c>=71&&c<=77)||(c>=80&&c<=86)||(c>=95&&c<=99);}
+function windows(h,now){
+ if(!Array.isArray(h?.time)||!h.time.length||!h.time.every((t,i)=>Number.isInteger(t)&&(!i||t>h.time[i-1]))||
+   !hourly.every(k=>Array.isArray(h[k])&&h[k].length===h.time.length))throw Error('invalid hourly');
+ return h.time.map((t,i)=>({t,p:h.precipitation_probability[i],mm:h.precipitation[i],temp:h.temperature_2m[i],code:h.weather_code[i]})).filter(x=>x.t>now);
+}
+function nextWalk(w,now){
+ const soon=w.filter(x=>x.t<=now+6*3600&&x.t-Math.max(now,x.t-3600)>=1200);
+ return soon.find(x=>number(x.p)&&x.p>=0&&x.p<=30&&number(x.mm)&&x.mm>=0&&x.mm<=0.1&&number(x.code)&&!wetCode(x.code))??null;
+}
+function draw(now){
+ if(!dataset)return;
+ rows=windows(dataset.hourly,now);
+ const c=dataset.current, pic=outdated?'cloud':picture(c);
+ $('model').textContent=(outdated?'הערכת מודל ישנה':'הערכת מודל · לא מדידה')+' · '+stamp(c.time);
+ $('condition').textContent=modelLabel(c.weather_code,c.is_day);
+ $('temp').textContent=val(c.temperature_2m,'°');
+ $('wind').textContent=number(c.wind_speed_10m)?'רוח '+val(c.wind_speed_10m)+' קמ״ש':'';
+ $('photo').src='./'+pic+'.jpg';$('photo').alt=art[pic];
+ const pick=outdated?null:nextWalk(rows,now);
+ $('walk').textContent=outdated?'אין כרגע תחזית עדכנית מספיק להמלצה.':pick
+  ? 'חלון עם סיכוי נמוך: '+(pick.t-3600<=now?'מעכשיו עד '+stamp(pick.t):slot(pick.t))+' · '+val(pick.p,'%')+' גשם בתחזית'
+  : 'לא נמצא חלון עם סיכוי נמוך בשש השעות הקרובות. כדאי להציץ במכ״ם לפני שיוצאים.';
+ const list=$('hours');list.replaceChildren();
+ if(!outdated)for(const r of rows.slice(0,5)){
+  const li=document.createElement('li'), k=document.createElement('bdi'), v=document.createElement('b');
+  k.textContent=slot(r.t);k.dir='ltr';v.textContent=number(r.p)?val(r.p,'%')+' לגשם':'אין נתון';
+  li.append(k,v);list.append(li);
+ }
+ const date=$('date'); date.disabled=outdated||!rows.length;
+ if(rows.length&&!outdated){date.min=day(rows[0].t-3600);date.max=day(rows[rows.length-1].t-3600);if(!date.value||date.value<date.min||date.value>date.max)date.value=date.min;}
+ drawHours();
+}
+function drawHours(){
+ const options=$('hour'), existing=options.value;options.replaceChildren();
+ if(!outdated)for(const w of rows.filter(x=>day(x.t-3600)===$('date').value)){
+   const o=document.createElement('option');o.value=String(w.t);o.textContent=slot(w.t);options.append(o);
+ }
+ options.disabled=!options.length;
+ if(Array.from(options.options).some(x=>x.value===existing))options.value=existing;
+ drawPlan();
+}
+function drawPlan(){
+ const w=rows.find(x=>x.t===Number($('hour').value));
+ $('plan').textContent=!w?'אין תחזית זמינה לחלון הזה.':modelLabel(w.code,1)+' · '+val(w.temp,'°')+' · '+val(w.p,'%')+' סיכוי לגשם';
+ // The rain illustration belongs only to the explicitly selected forecast window.
+ const id='planArt', panel=$('plan').parentElement;let p=$(id);
+ if(w&&wetCode(w.code)&&w.code>=51&&w.code<=82&&!(w.code>=71&&w.code<=77)&&w.code!==85&&w.code!==86){
+   if(!p){p=document.createElement('img');p.id=id;p.className='photo';p.loading='lazy';p.style.cssText='height:10rem;border-radius:.9rem;margin-top:.65rem';panel.append(p);}
+   p.src='./rain.jpg';p.alt='באפי במעיל גשם, איור להמחשת התחזית';
+ }else if(p)p.remove();
+}
+async function load(){
+ if(active)active.abort();
+ const a=new AbortController();active=a;
+ const timer=setTimeout(()=>a.abort(),11000), now=()=>Math.floor(Date.now()/1000);
+ $('refresh').disabled=true;$('status').textContent='מעדכנת תחזית…';
+ try{
+   const params=new URLSearchParams({latitude:'32.918',longitude:'35.305',current:current.join(','),hourly:hourly.join(','),timezone:Z,timeformat:'unixtime',forecast_days:'5'});
+   const r=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:a.signal,cache:'no-store'});
+   if(!r.ok)throw Error('network');
+   const d=await r.json();
+   if(!d.current||!Number.isInteger(d.current.time)||Math.abs(d.current.time-now())>7200||!number(d.current.temperature_2m))throw Error('outdated or invalid');
+   windows(d.hourly,now());
+   if(active!==a)return;
+   dataset=d;outdated=false;expiry=now()+3600;draw(now());
+   $('status').textContent='תחזית התקבלה ב־'+stamp(now());
+ }catch{
+   if(active!==a)return;
+   if(dataset){outdated=true;draw(now());}
+   else{$('condition').textContent='לא התקבלה תחזית';$('walk').textContent='אין כרגע תחזית. אפשר לבדוק במכ״ם.';}
+   $('status').textContent='לא הצלחתי לעדכן. אפשר לנסות שוב בלחיצה על רענון.';
+ }finally{clearTimeout(timer);if(active===a){active=null;$('refresh').disabled=false;}}
+}
+$('refresh').addEventListener('click',load);
+$('date').addEventListener('change',drawHours);
+$('hour').addEventListener('change',drawPlan);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!active&&Date.now()/1000>=expiry)void load();});
+setInterval(()=>{if(document.hidden||active)return;const now=Math.floor(Date.now()/1000);
+  if(now>=expiry)void load();else if(dataset)draw(now);
+},60000);
+load();
+</script>
+</body>
+</html>
