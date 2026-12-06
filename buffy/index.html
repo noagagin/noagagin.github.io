@@ -57,8 +57,10 @@ function modelLabel(code,isDay){
  return 'מצב שמיים לא זמין';
 }
 function picture(c){
- // Rain artwork illustrates a dated forecast only; the current card never names an observation.
- if(wetCode(c.weather_code))return 'cloud';
+ // This is a model estimate; the card labels rain as forecast, not an observation.
+ const code=c.weather_code;
+ if(number(code)&&((code>=51&&code<=67)||(code>=80&&code<=82)))return 'rain';
+ if(wetCode(code))return 'cloud';
  if(number(c.temperature_2m)&&c.temperature_2m<=12)return 'cold';
  return c.is_day===1&&[0,1].includes(c.weather_code)?'sun':'cloud';
 }
