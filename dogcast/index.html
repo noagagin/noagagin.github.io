@@ -79,6 +79,9 @@ function weather(code,day) {
   if (code===3) return ['מעונן','cloud'];
   return ['אין נתונים','cloud'];
 }
+function currentArt(conditionArt, temperature) {
+  return conditionArt==='sun' && available(temperature) && round(temperature)<=15 ? 'autumn' : conditionArt;
+}
 async function getJSON(url, controller) {
   const timer=setTimeout(()=>controller.abort(),12000);
   try{
@@ -98,7 +101,7 @@ function reset() {
   $('city').textContent=place.name;
   $('temp').textContent='—'; $('condition').textContent='ממתין לנתונים';
   $('wind').textContent='רוח —'; $('current-label').textContent='הערכת מודל';
-  $('photo').src=pics.cloud; $('window').textContent='משקעים בטווח הקרוב';
+  $('photo').src=pics.cloud; $('photo').alt='בלו ודי, חזאי מזג האוויר'; $('window').textContent='משקעים בטווח הקרוב';
   $('chance').textContent=$('quantity').textContent='—';
   $('future').textContent=''; $('date').disabled=$('hour').disabled=$('show').disabled=true;
 }
@@ -133,7 +136,9 @@ function render() {
   $('condition').textContent=w[0];
   $('wind').textContent=available(c.wind_speed_10m)?'רוח '+round(c.wind_speed_10m)+' קמ״ש':'רוח —';
   $('current-label').textContent=(usingCache?'הערכת מודל שמורה':'הערכת מודל')+' · '+hhmm(c.time);
-  $('photo').src=pics[w[1]];
+  const art=currentArt(w[1],c.temperature_2m);
+  $('photo').src=art==='autumn'?'./dogs_autumn.webp':pics[art];
+  $('photo').alt=art==='autumn'?'בלו ודי בצעיפים בין עלי שלכת':'בלו ודי, חזאי מזג האוויר';
   recentHour();
   const date=$('date'), oldDate=date.value, preferred=Number($('hour').value);
   date.min=dayKey(dataset.hourly.time.find(t=>t>=nowSec())??nowSec()); date.max=dayKey(dataset.hourly.time.at(-1));
