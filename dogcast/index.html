@@ -80,7 +80,7 @@ function weather(code,day) {
   return ['אין נתונים','cloud'];
 }
 function currentArt(conditionArt, temperature) {
-  return conditionArt==='sun' && available(temperature) && round(temperature)<=15 ? 'autumn' : conditionArt;
+  return conditionArt==='sun' && available(temperature) && round(temperature)<=24 ? 'autumn' : conditionArt;
 }
 async function getJSON(url, controller) {
   const timer=setTimeout(()=>controller.abort(),12000);
