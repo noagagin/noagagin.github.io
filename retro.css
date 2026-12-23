@@ -21,7 +21,7 @@ h1 em{font-style:italic;color:#E97939;text-shadow:2px 2px 0 var(--ink);font-weig
 .intro{font-size:1.05rem;color:var(--sub);max-width:42ch}
 .hero-btn{margin-top:22px}
 .hero-art{width:100%;max-width:620px;background:#172B36!important;transform:none;position:relative;border:3px solid var(--gold);border-radius:24px;box-shadow:10px 10px 0 var(--shadow)!important}
-.crew-illustration{width:100%;aspect-ratio:530/422;background-image:url(assets/workshop/workshop-crew-final.webp);background-size:cover;background-position:center;background-repeat:no-repeat}
+.crew-illustration{width:100%;aspect-ratio:530/422;background-image:url(assets/workshop/workshop-crew-illustrated.webp);background-size:cover;background-position:center;background-repeat:no-repeat}
 .hero-art figcaption{background:#172B36;color:#F3E6CB!important;font-size:.87rem;border-top:2px solid var(--gold);padding:11px 16px;align-items:center;letter-spacing:.02em}
 .hero-art figcaption span:first-child{font-weight:950;letter-spacing:.08em;color:#E9BE56}
 .section-head{border-top:2px solid var(--line);padding:26px 0 20px;align-items:center}
@@ -63,7 +63,7 @@ a[target="_blank"]::after{display:none}
 .crew-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .crew-member{text-align:center;border:2px solid var(--line);background:var(--white);padding:22px 9px;border-radius:16px;box-shadow:3px 4px 0 var(--shadow)}
 .portrait{width:min(134px,80%);aspect-ratio:1;border-radius:50%;margin:0 auto 16px;background-image:url(assets/workshop/brand-board.webp);background-size:1097.14% 731.43%;border:3px solid var(--gold)}
-.portrait.noa,.portrait.blue,.portrait.dee{background-image:url(assets/workshop/workshop-crew-final.webp);background-repeat:no-repeat}.portrait.noa{background-size:280.4% 224.4%;background-position:53% 10%}.portrait.blue{background-size:280.4% 224.4%;background-position:1.1% 29%}.portrait.dee{background-size:318.6% 255%;background-position:98.75% 37.4%}
+.portrait.noa,.portrait.blue,.portrait.dee{background-image:url(assets/workshop/workshop-crew-illustrated.webp);background-repeat:no-repeat}.portrait.noa{background-size:280.4% 224.4%;background-position:53% 10%}.portrait.blue{background-size:280.4% 224.4%;background-position:1.1% 29%}.portrait.dee{background-size:318.6% 255%;background-position:98.75% 37.4%}
 .crew-member h3{font-size:1.55rem}.crew-member p{color:var(--sub);font-size:.95rem;margin-top:7px}
 footer{border-top:2px solid var(--line);font-size:.9rem}.footer-signature strong{font-size:1.1rem;color:var(--green)}
 dialog{border:2px solid var(--gold);box-shadow:8px 8px 0 #0004}.dialog-head h2{font-size:1.6rem}.dialog-body a{font-weight:800;color:var(--green)}
