@@ -33,8 +33,9 @@ h1 em{font-style:italic;color:#E97939;text-shadow:2px 2px 0 var(--ink);font-weig
 .card:hover{transform:translateY(-3px)}
 .card .media{padding:17px;aspect-ratio:1.64;border-bottom:2px solid var(--line)}
 .shuk .media{background:#d5bede!important;padding-inline:30px;gap:12px}
-.dogcast .media{background:#91d0cc!important;padding:0}
-.dogcast .media img{border-radius:0;object-position:center 45%}
+.dogcast .media,.buffy .media{background:#91d0cc!important;padding:0}
+.dogcast .media img,.buffy .media img{border-radius:0;object-fit:cover;object-position:center 45%}
+.buffy .media img{object-position:center 12%}
 .mypass .media{background:#ebbb67!important}
 .pebble .media{background:#71b9af!important}
 .buybuddy .media{background:#e8bda9!important;padding-inline:22px}
